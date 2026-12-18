@@ -1,3 +1,19 @@
+#!/usr/bin/env python3
+"""
+MULTI-MARKET SIGNAL BOT  (Index Options + Nifty50 Stocks + Crypto)
+Strategy: Indicator Confluence (no SMC)
+
+Indicators : Supertrend, EMA20/50, VWAP, RSI, MACD, ADX/DI, Volume, Donchian breakout
+Signal     : score >= MIN_SCORE_RATIO of available checks, fresh cross only
+Exits      : SL / Target in % or ATR  (1:3 ratio), Target1 + breakeven info
+Output     : Telegram message (or console), CSV log
+NOTE       : Signals only. No orders are placed. Paper trade first.
+
+Install    : pip install yfinance ccxt pandas numpy requests
+Run live   : python signal_bot.py
+Backtest   : python signal_bot.py backtest
+Telegram   : set env TELEGRAM_TOKEN and TELEGRAM_CHAT_ID
+"""
 import os, sys, time, csv, datetime as dt
 from zoneinfo import ZoneInfo
 import numpy as np
@@ -173,8 +189,21 @@ _ex = None
 def get_crypto(coin, tf, limit=300):
     global _ex
     import ccxt
-    if _ex is None: _ex = ccxt.binance({"enableRateLimit": True})
-    o = _ex.fetch_ohlcv(f"{coin}/USDT", timeframe=tf, limit=limit)
+    if _ex is None:
+        for name in ["okx", "kucoin", "gateio", "kraken", "coinbase"]:
+            try:
+                ex = getattr(ccxt, name)({"enableRateLimit": True})
+                q = "USD" if name in ("kraken", "coinbase") else "USDT"
+                ex.fetch_ohlcv(f"BTC/{q}", timeframe=tf, limit=10)
+                _ex = ex
+                print("Crypto exchange:", name)
+                break
+            except Exception as e:
+                print(name, "failed:", str(e)[:80])
+        if _ex is None:
+            raise RuntimeError("No crypto exchange reachable")
+    quote = "USD" if _ex.id in ("kraken", "coinbase") else "USDT"
+    o = _ex.fetch_ohlcv(f"{coin}/{quote}", timeframe=tf, limit=limit)
     d = pd.DataFrame(o, columns=["ts","open","high","low","close","volume"])
     d.index = pd.to_datetime(d["ts"], unit="ms", utc=True)
     return d.drop(columns="ts")
