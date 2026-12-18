@@ -19,8 +19,8 @@ CAPITAL = 100000            # your capital, used only for qty suggestion
 SCAN_SECONDS = 300
 LOG_FILE = "signals_log.csv"
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "9010444745:AAF3HBxhTNqaW-74Lk8Q-Z8gCyPvTCIYYHg")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597")
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN") or "9010444745:AAF3HBxhTNqaW-74Lk8Q-Z8gCyPvTCIYYHg"
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or "8614440597"
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -197,8 +197,12 @@ def send(msg):
     print("\n" + msg + "\n")
     if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         try:
-            requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                          data={"chat_id": TELEGRAM_CHAT_ID, "text": msg}, timeout=15)
+            r = requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                data={"chat_id": TELEGRAM_CHAT_ID, "text": msg},
+                timeout=15
+            )
+            print("Telegram:", r.status_code, r.text)
         except Exception as e:
             print("Telegram error:", e)
 
