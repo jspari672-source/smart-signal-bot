@@ -19,8 +19,8 @@ CAPITAL = 100000            # your capital, used only for qty suggestion
 SCAN_SECONDS = 300
 LOG_FILE = "signals_log.csv"
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "9010444745:AAF3HBxhTNqaW-74Lk8Q-Z8gCyPvTCIYYHg")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8614440597")
 
 IST = ZoneInfo("Asia/Kolkata")
 
