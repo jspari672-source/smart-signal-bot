@@ -1,19 +1,3 @@
-#!/usr/bin/env python3
-"""
-MULTI-MARKET SIGNAL BOT  (Index Options + Nifty50 Stocks + Crypto)
-Strategy: Indicator Confluence (no SMC)
-
-Indicators : Supertrend, EMA20/50, VWAP, RSI, MACD, ADX/DI, Volume, Donchian breakout
-Signal     : score >= MIN_SCORE_RATIO of available checks, fresh cross only
-Exits      : SL / Target in % or ATR  (1:3 ratio), Target1 + breakeven info
-Output     : Telegram message (or console), CSV log
-NOTE       : Signals only. No orders are placed. Paper trade first.
-
-Install    : pip install yfinance ccxt pandas numpy requests
-Run live   : python signal_bot.py
-Backtest   : python signal_bot.py backtest
-Telegram   : set env TELEGRAM_TOKEN and TELEGRAM_CHAT_ID
-"""
 import os, sys, time, csv, datetime as dt
 from zoneinfo import ZoneInfo
 import numpy as np
