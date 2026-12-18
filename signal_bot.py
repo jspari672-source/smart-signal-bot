@@ -218,12 +218,18 @@ def qty_suggestion(entry, sl_dist):
     return max(int(risk_amt / sl_dist), 0) if sl_dist > 0 else 0
 
 # ============================ SCAN ============================
+SENT_ALERTS = set()
 def check(df, market, name, cfg, extra=None):
     d = score_frame(df.iloc[:-1])          # drop running candle, use closed ones only
     if len(d) < 60: return
     r = d.iloc[-1]
     side = "BUY" if r["long_sig"] else "SELL" if r["short_sig"] else None
     if not side: return
+    candle_time = str(d.index[-1])
+    alert_key = f"{market}:{name}:{side}:{candle_time}"
+    if alert_key in SENT_ALERTS:
+        return
+    SENT_ALERTS.add(alert_key)
     price = float(r["close"])
     sl, tp, t1, sl_d = levels(side, price, float(r["atr"]), cfg)
     sc = int(r["long_score"] if side == "BUY" else r["short_score"])
@@ -240,7 +246,6 @@ def check(df, market, name, cfg, extra=None):
     else:
         lines.append(f"Qty (1% risk of {CAPITAL}): {qty_suggestion(price, sl_d)}")
     lines.append(f"Time: {dt.datetime.now(IST):%d-%b %H:%M} IST")
-    lines.append("Paper trade first. Not financial advice.")
     send("\n".join(lines))
     log([dt.datetime.now(IST).isoformat(), market, name, side, price, sl, tp, sc])
 
